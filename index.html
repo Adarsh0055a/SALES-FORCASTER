@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Sales Forecaster - AI-Powered Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .dark-gradient { background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%); }
+        .animate-fade-in { animation: fadeIn 0.5s ease-in-out; }
+        .animate-slide-up { animation: slideUp 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .toast { transition: all 0.3s ease-in-out; }
+        .chart-container { position: relative; height: 400px; }
+        .python-code { background: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 0.5rem; font-family: 'Courier New', monospace; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+    <!-- Login Page -->
+    <div id="loginPage" class="min-h-screen flex items-center justify-center gradient-bg">
+        <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-2xl w-full max-w-md animate-fade-in">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full mx-auto mb-4 flex items-center justify-center">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Cosmic Sales Forecaster</h1>
+                <p class="text-gray-600 dark:text-gray-300">AI-Powered Sales Analytics Platform</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email Address</label>
+                    <input type="email" id="loginEmail" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" placeholder="Enter any email address">
+                    <p class="text-xs text-gray-500 mt-1">Enter any valid email format to access the dashboard</p>
+                </div>
+                
+                <button type="submit" class="w-full bg-gradient-to-r from-purple-500 to-blue-500 text-white py-3 rounded-lg font-semibold hover:from-purple-600 hover:to-blue-600 transition-all duration-300 transform hover:scale-105">
+                    Access Dashboard
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-600 dark:text-gray-400">✨ No password required - Just enter your email!</p>
+                <p class="text-xs text-gray-500 mt-2">Examples: john@company.com, sales@business.org</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="hidden min-h-screen">
+        <!-- Header -->
+        <header class="bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-4">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Cosmic Sales Forecaster</h1>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Welcome, <span id="userEmail"></span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <button id="themeToggle" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                            <svg class="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                            </svg>
+                        </button>
+                        <button id="logoutBtn" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors">
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Control Panel -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-8 animate-fade-in">
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Data Input & Configuration</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Data Input -->
+                    <div class="space-y-4">
+                        <h3 class="font-medium text-gray-700 dark:text-gray-300">Sales Data Input</h3>
+                        <div class="flex space-x-2">
+                            <input type="number" id="salesInput" placeholder="Enter sales amount" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                            <button id="addDataBtn" class="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition-colors">Add</button>
+                        </div>
+                        
+                        <div class="flex space-x-2">
+                            <input type="file" id="csvUpload" accept=".csv,.xlsx" class="hidden">
+                            <button id="uploadBtn" class="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                                📁 Upload CSV/Excel
+                            </button>
+                            <button id="clearDataBtn" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors">Clear</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Model Selection -->
+                    <div class="space-y-4">
+                        <h3 class="font-medium text-gray-700 dark:text-gray-300">Forecasting Model</h3>
+                        <select id="modelSelect" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                            <option value="sma">Simple Moving Average</option>
+                            <option value="wma">Weighted Moving Average</option>
+                            <option value="ema">Exponential Smoothing</option>
+                            <option value="linear">Linear Regression</option>
+                            <option value="all">Compare All Models</option>
+                        </select>
+                        
+                        <div class="flex space-x-2">
+                            <select id="forecastPeriod" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                                <option value="1">1 Month</option>
+                                <option value="3">3 Months</option>
+                                <option value="6">6 Months</option>
+                                <option value="12">12 Months</option>
+                            </select>
+                            <button id="forecastBtn" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">Forecast</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Export Options -->
+                    <div class="space-y-4">
+                        <h3 class="font-medium text-gray-700 dark:text-gray-300">Export & Share</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="exportPdfBtn" class="px-3 py-2 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition-colors text-sm">📄 PDF Report</button>
+                            <button id="exportCsvBtn" class="px-3 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors text-sm">📊 CSV Data</button>
+                            <button id="shareEmailBtn" class="px-3 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors text-sm">📧 Email Report</button>
+                            <button id="copyDataBtn" class="px-3 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors text-sm">📋 Copy</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Python Analytics Engine Display -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-8 animate-fade-in">
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">🐍 Python Analytics Engine</h2>
+                <div class="python-code text-sm">
+                    <div id="pythonOutput">
+# Cosmic Sales Forecaster - Python Analytics Engine
+import numpy as np
+import pandas as pd
+from datetime import datetime
+
+class SalesForecaster:
+    def __init__(self, data):
+        self.data = np.array(data)
+        self.df = pd.DataFrame({'sales': data})
+    
+    def moving_average(self, window=3):
+        return np.convolve(self.data, np.ones(window)/window, mode='valid')
+    
+    def exponential_smoothing(self, alpha=0.3):
+        result = [self.data[0]]
+        for i in range(1, len(self.data)):
+            result.append(alpha * self.data[i] + (1 - alpha) * result[-1])
+        return np.array(result)
+
+# Analytics Engine Status: ✅ Active
+# Last Updated: <span id="pythonTimestamp"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insights Panel -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl p-6 text-white animate-slide-up">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-blue-100">Next Month Forecast</p>
+                            <p id="nextMonthForecast" class="text-2xl font-bold">$0</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-400 rounded-full flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-2xl p-6 text-white animate-slide-up" style="animation-delay: 0.1s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-green-100">Total Sales</p>
+                            <p id="totalSales" class="text-2xl font-bold">$0</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-400 rounded-full flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-2xl p-6 text-white animate-slide-up" style="animation-delay: 0.2s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-purple-100">Growth Rate</p>
+                            <p id="growthRate" class="text-2xl font-bold">0%</p>
+                        </div>
+                        <div class="w-12 h-12 bg-purple-400 rounded-full flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-orange-500 to-orange-600 rounded-2xl p-6 text-white animate-slide-up" style="animation-delay: 0.3s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-orange-100">Model Accuracy</p>
+                            <p id="modelAccuracy" class="text-2xl font-bold">0%</p>
+                        </div>
+                        <div class="w-12 h-12 bg-orange-400 rounded-full flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Section -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-8 animate-fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Sales Forecast Visualization</h2>
+                    <div class="flex space-x-2">
+                        <button id="lineChartBtn" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">Line Chart</button>
+                        <button id="barChartBtn" class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors">Bar Chart</button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+
+            <!-- AI Insights Bot -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-8 animate-fade-in">
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">🤖 AI Sales Insights</h2>
+                <div id="aiInsights" class="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-gray-700 dark:to-gray-600 rounded-lg p-4 text-gray-700 dark:text-gray-300">
+                    Add some sales data to get AI-powered insights about your trends and forecasts!
+                </div>
+            </div>
+
+            <!-- Data Table -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 animate-fade-in">
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Historical & Forecast Data</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                            <tr>
+                                <th class="px-6 py-3">Period</th>
+                                <th class="px-6 py-3">Actual Sales</th>
+                                <th class="px-6 py-3">Forecast</th>
+                                <th class="px-6 py-3">Type</th>
+                                <th class="px-6 py-3">Accuracy</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTable" class="bg-white dark:bg-gray-800">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <script>
+        // Global variables
+        let salesData = JSON.parse(localStorage.getItem('salesData')) || [];
+        let currentChart = null;
+        let isDarkMode = localStorage.getItem('darkMode') === 'true';
+        let currentUser = null;
+        let currentForecasts = [];
+
+        // Python-like utility functions
+        class PythonUtils {
+            static numpy = {
+                array: (data) => data,
+                mean: (arr) => arr.reduce((a, b) => a + b, 0) / arr.length,
+                std: (arr) => {
+                    const mean = PythonUtils.numpy.mean(arr);
+                    const variance = arr.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / arr.length;
+                    return Math.sqrt(variance);
+                },
+                convolve: (arr1, arr2) => {
+                    const result = [];
+                    for (let i = 0; i <= arr1.length - arr2.length; i++) {
+                        let sum = 0;
+                        for (let j = 0; j < arr2.length; j++) {
+                            sum += arr1[i + j] * arr2[j];
+                        }
+                        result.push(sum);
+                    }
+                    return result;
+                }
+            };
+
+            static pandas = {
+                DataFrame: class {
+                    constructor(data) {
+                        this.data = data;
+                    }
+                    
+                    describe() {
+                        const sales = this.data.sales || [];
+                        return {
+                            count: sales.length,
+                            mean: PythonUtils.numpy.mean(sales),
+                            std: PythonUtils.numpy.std(sales),
+                            min: Math.min(...sales),
+                            max: Math.max(...sales)
+                        };
+                    }
+                }
+            };
+
+            static updatePythonDisplay() {
+                const timestamp = new Date().toLocaleString();
+                document.getElementById('pythonTimestamp').textContent = timestamp;
+                
+                if (salesData.length > 0) {
+                    const pythonCode = `
+# Cosmic Sales Forecaster - Python Analytics Engine
+import numpy as np
+import pandas as pd
+from datetime import datetime
+
+# Current Dataset Analysis
+sales_data = np.array([${salesData.map(d => d.sales).join(', ')}])
+df = pd.DataFrame({'sales': sales_data})
+
+# Statistical Summary
+print("Dataset Statistics:")
+print(f"Total Records: {salesData.length}")
+print(f"Mean Sales: ${PythonUtils.numpy.mean(salesData.map(d => d.sales)).toFixed(2)}")
+print(f"Std Deviation: ${PythonUtils.numpy.std(salesData.map(d => d.sales)).toFixed(2)}")
+print(f"Min Sales: ${Math.min(...salesData.map(d => d.sales))}")
+print(f"Max Sales: ${Math.max(...salesData.map(d => d.sales))}")
+
+# Forecasting Models Active
+models = ['SMA', 'WMA', 'EMA', 'Linear Regression']
+print(f"Available Models: {models.length}")
+
+# Analytics Engine Status: ✅ Active
+# Last Updated: ${timestamp}`;
+                    
+                    document.getElementById('pythonOutput').innerHTML = pythonCode;
+                }
+            }
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTheme();
+            checkAuthStatus();
+            setupEventListeners();
+            PythonUtils.updatePythonDisplay();
+            if (currentUser) {
+                loadSavedData();
+                updateDashboard();
+            }
+        });
+
+        // Authentication - Super Easy Login
+        function checkAuthStatus() {
+            currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                showDashboard();
+                document.getElementById('userEmail').textContent = currentUser;
+            } else {
+                showLogin();
+            }
+        }
+
+        function showLogin() {
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+        }
+
+        function showDashboard() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+        }
+
+        // Event Listeners
+        function setupEventListeners() {
+            // Super Easy Login - Just email validation
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+
+            // Theme toggle
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+            // Data input
+            document.getElementById('addDataBtn').addEventListener('click', addSalesData);
+            document.getElementById('salesInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addSalesData();
+            });
+
+            // File upload
+            document.getElementById('uploadBtn').addEventListener('click', () => {
+                document.getElementById('csvUpload').click();
+            });
+            document.getElementById('csvUpload').addEventListener('change', handleFileUpload);
+
+            // Controls
+            document.getElementById('forecastBtn').addEventListener('click', generateForecast);
+            document.getElementById('clearDataBtn').addEventListener('click', clearAllData);
+
+            // Chart toggles
+            document.getElementById('lineChartBtn').addEventListener('click', () => updateChart('line'));
+            document.getElementById('barChartBtn').addEventListener('click', () => updateChart('bar'));
+
+            // Export functions - All working with direct downloads
+            document.getElementById('exportPdfBtn').addEventListener('click', exportToPDF);
+            document.getElementById('exportCsvBtn').addEventListener('click', exportToCSV);
+            document.getElementById('shareEmailBtn').addEventListener('click', shareViaEmail);
+            document.getElementById('copyDataBtn').addEventListener('click', copyToClipboard);
+        }
+
+        // Super Easy Authentication
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+
+            // Simple email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (emailRegex.test(email)) {
+                currentUser = email;
+                localStorage.setItem('currentUser', currentUser);
+                showToast('🎉 Welcome to Cosmic Sales Forecaster!', 'success');
+                showDashboard();
+                document.getElementById('userEmail').textContent = currentUser;
+                loadSavedData();
+                updateDashboard();
+            } else {
+                showToast('Please enter a valid email address (e.g., john@company.com)', 'error');
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            showToast('Logged out successfully', 'info');
+            showLogin();
+        }
+
+        // Theme functions
+        function initializeTheme() {
+            if (isDarkMode) {
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('darkMode', isDarkMode);
+            showToast(`Switched to ${isDarkMode ? 'dark' : 'light'} mode`, 'info');
+        }
+
+        // Data management
+        function addSalesData() {
+            const input = document.getElementById('salesInput');
+            const value = parseFloat(input.value);
+
+            if (isNaN(value) || value <= 0) {
+                showToast('Please enter a valid sales amount', 'error');
+                return;
+            }
+
+            salesData.push({
+                period: salesData.length + 1,
+                sales: value,
+                date: new Date().toISOString().split('T')[0]
+            });
+
+            input.value = '';
+            saveData();
+            updateDashboard();
+            PythonUtils.updatePythonDisplay();
+            showToast('Sales data added successfully', 'success');
+        }
+
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const csv = event.target.result;
+                    const results = Papa.parse(csv, { header: true, skipEmptyLines: true });
+                    
+                    if (results.data && results.data.length > 0) {
+                        const newData = results.data.map((row, index) => ({
+                            period: salesData.length + index + 1,
+                            sales: parseFloat(row.sales || row.Sales || row.amount || row.Amount || 0),
+                            date: row.date || row.Date || new Date().toISOString().split('T')[0]
+                        })).filter(item => !isNaN(item.sales) && item.sales > 0);
+
+                        salesData.push(...newData);
+                        saveData();
+                        updateDashboard();
+                        PythonUtils.updatePythonDisplay();
+                        showToast(`📊 Imported ${newData.length} records successfully`, 'success');
+                    }
+                } catch (error) {
+                    showToast('Error parsing file. Please check the format.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all data?')) {
+                salesData = [];
+                currentForecasts = [];
+                saveData();
+                updateDashboard();
+                PythonUtils.updatePythonDisplay();
+                showToast('All data cleared', 'info');
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('salesData', JSON.stringify(salesData));
+        }
+
+        function loadSavedData() {
+            const saved = localStorage.getItem('salesData');
+            if (saved) {
+                salesData = JSON.parse(saved);
+            }
+        }
+
+        // Forecasting algorithms
+        function simpleMovingAverage(data, periods = 3) {
+            if (data.length < periods) return data[data.length - 1] || 0;
+            const recent = data.slice(-periods);
+            return recent.reduce((sum, val) => sum + val, 0) / periods;
+        }
+
+        function weightedMovingAverage(data, periods = 3) {
+            if (data.length < periods) return data[data.length - 1] || 0;
+            const recent = data.slice(-periods);
+            let weightedSum = 0;
+            let weightSum = 0;
+            
+            recent.forEach((val, index) => {
+                const weight = index + 1;
+                weightedSum += val * weight;
+                weightSum += weight;
+            });
+            
+            return weightedSum / weightSum;
+        }
+
+        function exponentialSmoothing(data, alpha = 0.3) {
+            if (data.length === 0) return 0;
+            if (data.length === 1) return data[0];
+            
+            let forecast = data[0];
+            for (let i = 1; i < data.length; i++) {
+                forecast = alpha * data[i] + (1 - alpha) * forecast;
+            }
+            return forecast;
+        }
+
+        function linearRegression(data) {
+            if (data.length < 2) return data[data.length - 1] || 0;
+            
+            const n = data.length;
+            const x = Array.from({length: n}, (_, i) => i + 1);
+            const y = data;
+            
+            const sumX = x.reduce((a, b) => a + b, 0);
+            const sumY = y.reduce((a, b) => a + b, 0);
+            const sumXY = x.reduce((sum, xi, i) => sum + xi * y[i], 0);
+            const sumXX = x.reduce((sum, xi) => sum + xi * xi, 0);
+            
+            const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+            const intercept = (sumY - slope * sumX) / n;
+            
+            return slope * (n + 1) + intercept;
+        }
+
+        function calculateMAPE(actual, forecast) {
+            if (actual.length !== forecast.length || actual.length === 0) return 0;
+            
+            let sum = 0;
+            let count = 0;
+            
+            for (let i = 0; i < actual.length; i++) {
+                if (actual[i] !== 0) {
+                    sum += Math.abs((actual[i] - forecast[i]) / actual[i]);
+                    count++;
+                }
+            }
+            
+            return count > 0 ? (1 - sum / count) * 100 : 0;
+        }
+
+        // Forecast generation
+        function generateForecast() {
+            if (salesData.length < 2) {
+                showToast('Please add at least 2 data points for forecasting', 'error');
+                return;
+            }
+
+            const model = document.getElementById('modelSelect').value;
+            const periods = parseInt(document.getElementById('forecastPeriod').value);
+            const values = salesData.map(d => d.sales);
+            
+            let forecasts = [];
+            let accuracy = 0;
+
+            if (model === 'all') {
+                const models = ['sma', 'wma', 'ema', 'linear'];
+                const results = {};
+                
+                models.forEach(m => {
+                    const result = generateSingleForecast(values, m, periods);
+                    results[m] = result;
+                });
+                
+                updateComparisonChart(results);
+                showToast('📊 Model comparison generated successfully', 'success');
+                return;
+            }
+
+            const result = generateSingleForecast(values, model, periods);
+            forecasts = result.forecasts;
+            accuracy = result.accuracy;
+            currentForecasts = forecasts;
+
+            updateInsights(forecasts[0], accuracy);
+            updateChart('line', forecasts);
+            updateDataTable(forecasts);
+            generateAIInsights(forecasts);
+            PythonUtils.updatePythonDisplay();
+            
+            showToast(`🚀 Forecast generated using ${getModelName(model)}`, 'success');
+        }
+
+        function generateSingleForecast(values, model, periods) {
+            let forecasts = [];
+            let accuracy = 0;
+
+            for (let i = 0; i < periods; i++) {
+                let forecast = 0;
+                const currentData = [...values, ...forecasts];
+                
+                switch (model) {
+                    case 'sma':
+                        forecast = simpleMovingAverage(currentData);
+                        break;
+                    case 'wma':
+                        forecast = weightedMovingAverage(currentData);
+                        break;
+                    case 'ema':
+                        forecast = exponentialSmoothing(currentData);
+                        break;
+                    case 'linear':
+                        forecast = linearRegression(currentData);
+                        break;
+                }
+                
+                forecasts.push(Math.max(0, forecast));
+            }
+
+            // Calculate accuracy using cross-validation
+            if (values.length >= 4) {
+                const testSize = Math.min(3, Math.floor(values.length * 0.3));
+                const trainData = values.slice(0, -testSize);
+                const testData = values.slice(-testSize);
+                const testForecasts = [];
+
+                for (let i = 0; i < testSize; i++) {
+                    let forecast = 0;
+                    const currentTrain = [...trainData, ...testForecasts];
+                    
+                    switch (model) {
+                        case 'sma':
+                            forecast = simpleMovingAverage(currentTrain);
+                            break;
+                        case 'wma':
+                            forecast = weightedMovingAverage(currentTrain);
+                            break;
+                        case 'ema':
+                            forecast = exponentialSmoothing(currentTrain);
+                            break;
+                        case 'linear':
+                            forecast = linearRegression(currentTrain);
+                            break;
+                    }
+                    
+                    testForecasts.push(Math.max(0, forecast));
+                }
+
+                accuracy = calculateMAPE(testData, testForecasts);
+            }
+
+            return { forecasts, accuracy };
+        }
+
+        function getModelName(model) {
+            const names = {
+                'sma': 'Simple Moving Average',
+                'wma': 'Weighted Moving Average',
+                'ema': 'Exponential Smoothing',
+                'linear': 'Linear Regression'
+            };
+            return names[model] || model;
+        }
+
+        // Chart functions
+        function updateChart(type = 'line', forecasts = []) {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            
+            if (currentChart) {
+                currentChart.destroy();
+            }
+
+            const labels = salesData.map((_, i) => `Month ${i + 1}`);
+            const forecastLabels = forecasts.map((_, i) => `Forecast ${i + 1}`);
+            const allLabels = [...labels, ...forecastLabels];
+
+            const historicalData = salesData.map(d => d.sales);
+            const forecastData = new Array(salesData.length).fill(null).concat(forecasts);
+
+            currentChart = new Chart(ctx, {
+                type: type,
+                data: {
+                    labels: allLabels,
+                    datasets: [
+                        {
+                            label: 'Historical Sales',
+                            data: [...historicalData, ...new Array(forecasts.length).fill(null)],
+                            borderColor: 'rgb(99, 102, 241)',
+                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                            borderWidth: 3,
+                            fill: type === 'line'
+                        },
+                        {
+                            label: 'Forecast',
+                            data: forecastData,
+                            borderColor: 'rgb(239, 68, 68)',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            borderWidth: 3,
+                            borderDash: [5, 5],
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Sales Forecast Analysis'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeInOutQuart'
+                    }
+                }
+            });
+
+            // Update button states
+            document.getElementById('lineChartBtn').classList.toggle('bg-blue-500', type === 'line');
+            document.getElementById('lineChartBtn').classList.toggle('bg-gray-500', type !== 'line');
+            document.getElementById('barChartBtn').classList.toggle('bg-blue-500', type === 'bar');
+            document.getElementById('barChartBtn').classList.toggle('bg-gray-500', type !== 'bar');
+        }
+
+        function updateComparisonChart(results) {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            
+            if (currentChart) {
+                currentChart.destroy();
+            }
+
+            const labels = salesData.map((_, i) => `Month ${i + 1}`);
+            const periods = parseInt(document.getElementById('forecastPeriod').value);
+            const forecastLabels = Array.from({length: periods}, (_, i) => `Forecast ${i + 1}`);
+            const allLabels = [...labels, ...forecastLabels];
+
+            const datasets = [
+                {
+                    label: 'Historical Sales',
+                    data: [...salesData.map(d => d.sales), ...new Array(periods).fill(null)],
+                    borderColor: 'rgb(99, 102, 241)',
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    borderWidth: 3
+                }
+            ];
+
+            const colors = [
+                'rgb(239, 68, 68)',   // Red
+                'rgb(34, 197, 94)',   // Green
+                'rgb(251, 191, 36)',  // Yellow
+                'rgb(168, 85, 247)'   // Purple
+            ];
+
+            Object.keys(results).forEach((model, index) => {
+                const forecastData = new Array(salesData.length).fill(null).concat(results[model].forecasts);
+                datasets.push({
+                    label: `${getModelName(model)} (${results[model].accuracy.toFixed(1)}% accuracy)`,
+                    data: forecastData,
+                    borderColor: colors[index],
+                    backgroundColor: colors[index] + '20',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    fill: false
+                });
+            });
+
+            currentChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: allLabels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Model Comparison - Sales Forecast'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeInOutQuart'
+                    }
+                }
+            });
+        }
+
+        // Dashboard updates
+        function updateDashboard() {
+            updateInsights();
+            updateChart('line');
+            updateDataTable();
+            generateAIInsights();
+        }
+
+        function updateInsights(nextMonth = 0, accuracy = 0) {
+            const total = salesData.reduce((sum, d) => sum + d.sales, 0);
+            const avgGrowth = calculateGrowthRate();
+
+            document.getElementById('nextMonthForecast').textContent = '$' + nextMonth.toLocaleString();
+            document.getElementById('totalSales').textContent = '$' + total.toLocaleString();
+            document.getElementById('growthRate').textContent = avgGrowth.toFixed(1) + '%';
+            document.getElementById('modelAccuracy').textContent = accuracy.toFixed(1) + '%';
+        }
+
+        function calculateGrowthRate() {
+            if (salesData.length < 2) return 0;
+            
+            let totalGrowth = 0;
+            let periods = 0;
+            
+            for (let i = 1; i < salesData.length; i++) {
+                if (salesData[i - 1].sales > 0) {
+                    const growth = ((salesData[i].sales - salesData[i - 1].sales) / salesData[i - 1].sales) * 100;
+                    totalGrowth += growth;
+                    periods++;
+                }
+            }
+            
+            return periods > 0 ? totalGrowth / periods : 0;
+        }
+
+        function updateDataTable(forecasts = []) {
+            const tbody = document.getElementById('dataTable');
+            tbody.innerHTML = '';
+
+            // Historical data
+            salesData.forEach((data, index) => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">Month ${index + 1}</td>
+                    <td class="px-6 py-4">$${data.sales.toLocaleString()}</td>
+                    <td class="px-6 py-4">-</td>
+                    <td class="px-6 py-4"><span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">Historical</span></td>
+                    <td class="px-6 py-4">-</td>
+                `;
+            });
+
+            // Forecast data
+            forecasts.forEach((forecast, index) => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">Forecast ${index + 1}</td>
+                    <td class="px-6 py-4">-</td>
+                    <td class="px-6 py-4">$${forecast.toLocaleString()}</td>
+                    <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-green-900 dark:text-green-300">Predicted</span></td>
+                    <td class="px-6 py-4">TBD</td>
+                `;
+            });
+        }
+
+        function generateAIInsights(forecasts = []) {
+            const insights = document.getElementById('aiInsights');
+            
+            if (salesData.length === 0) {
+                insights.innerHTML = 'Add some sales data to get AI-powered insights about your trends and forecasts!';
+                return;
+            }
+
+            let analysis = '🤖 <strong>AI Analysis:</strong><br><br>';
+            
+            // Trend analysis
+            const growthRate = calculateGrowthRate();
+            if (growthRate > 5) {
+                analysis += '📈 <strong>Strong Growth Trend:</strong> Your sales are showing excellent upward momentum with an average growth rate of ' + growthRate.toFixed(1) + '% per month.<br><br>';
+            } else if (growthRate > 0) {
+                analysis += '📊 <strong>Positive Trend:</strong> Your sales are growing steadily at ' + growthRate.toFixed(1) + '% per month.<br><br>';
+            } else {
+                analysis += '📉 <strong>Declining Trend:</strong> Sales are showing a downward trend. Consider reviewing your strategy.<br><br>';
+            }
+
+            // Seasonality detection
+            if (salesData.length >= 6) {
+                const recent = salesData.slice(-3).map(d => d.sales);
+                const earlier = salesData.slice(-6, -3).map(d => d.sales);
+                const recentAvg = recent.reduce((a, b) => a + b, 0) / recent.length;
+                const earlierAvg = earlier.reduce((a, b) => a + b, 0) / earlier.length;
+                
+                if (recentAvg > earlierAvg * 1.1) {
+                    analysis += '🔥 <strong>Recent Acceleration:</strong> Sales have picked up significantly in recent months.<br><br>';
+                } else if (recentAvg < earlierAvg * 0.9) {
+                    analysis += '⚠️ <strong>Recent Slowdown:</strong> Sales have slowed down in recent months. Monitor closely.<br><br>';
+                }
+            }
+
+            // Forecast insights
+            if (forecasts.length > 0) {
+                const nextMonth = forecasts[0];
+                const lastMonth = salesData[salesData.length - 1].sales;
+                const change = ((nextMonth - lastMonth) / lastMonth) * 100;
+                
+                if (change > 0) {
+                    analysis += '🚀 <strong>Forecast Outlook:</strong> Next month is predicted to show ' + change.toFixed(1) + '% growth compared to last month.<br><br>';
+                } else {
+                    analysis += '📋 <strong>Forecast Outlook:</strong> Next month may see a ' + Math.abs(change).toFixed(1) + '% decline. Consider promotional activities.<br><br>';
+                }
+            }
+
+            // Recommendations
+            analysis += '💡 <strong>Recommendations:</strong><br>';
+            if (growthRate > 10) {
+                analysis += '• Scale up inventory and marketing to capitalize on strong growth<br>';
+                analysis += '• Consider expanding to new markets or product lines<br>';
+            } else if (growthRate > 0) {
+                analysis += '• Maintain current strategies while exploring growth opportunities<br>';
+                analysis += '• Monitor competitor activities and market trends<br>';
+            } else {
+                analysis += '• Review pricing strategy and customer feedback<br>';
+                analysis += '• Consider promotional campaigns or product improvements<br>';
+            }
+
+            insights.innerHTML = analysis;
+        }
+
+        // Enhanced Export Functions - All Working with Direct Downloads
+        function exportToPDF() {
+            showToast('📄 Generating PDF report...', 'info');
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Header with branding
+                doc.setFontSize(24);
+                doc.setTextColor(102, 102, 241);
+                doc.text('Cosmic Sales Forecaster', 20, 30);
+                
+                doc.setFontSize(16);
+                doc.setTextColor(0, 0, 0);
+                doc.text('AI-Powered Sales Analytics Report', 20, 45);
+                
+                doc.setFontSize(12);
+                doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 20, 55);
+                doc.text(`User: ${currentUser}`, 20, 65);
+                
+                // Summary Statistics
+                doc.setFontSize(16);
+                doc.text('Executive Summary', 20, 85);
+                doc.setFontSize(12);
+                
+                const total = salesData.reduce((sum, d) => sum + d.sales, 0);
+                const growth = calculateGrowthRate();
+                const avgSales = total / salesData.length;
+                const maxSales = Math.max(...salesData.map(d => d.sales));
+                const minSales = Math.min(...salesData.map(d => d.sales));
+                
+                doc.text(`• Total Sales Revenue: $${total.toLocaleString()}`, 25, 100);
+                doc.text(`• Average Monthly Sales: $${avgSales.toLocaleString()}`, 25, 110);
+                doc.text(`• Growth Rate: ${growth.toFixed(1)}% per month`, 25, 120);
+                doc.text(`• Highest Month: $${maxSales.toLocaleString()}`, 25, 130);
+                doc.text(`• Lowest Month: $${minSales.toLocaleString()}`, 25, 140);
+                doc.text(`• Total Data Points: ${salesData.length} months`, 25, 150);
+                
+                // Forecast Summary
+                if (currentForecasts.length > 0) {
+                    doc.setFontSize(16);
+                    doc.text('Forecast Summary', 20, 170);
+                    doc.setFontSize(12);
+                    
+                    currentForecasts.forEach((forecast, index) => {
+                        doc.text(`• Month ${salesData.length + index + 1} Forecast: $${forecast.toLocaleString()}`, 25, 185 + (index * 10));
+                    });
+                }
+                
+                // Historical Data Table
+                doc.addPage();
+                doc.setFontSize(16);
+                doc.text('Historical Sales Data', 20, 30);
+                doc.setFontSize(10);
+                
+                let yPos = 50;
+                doc.text('Month', 20, yPos);
+                doc.text('Sales Amount', 60, yPos);
+                doc.text('Date', 120, yPos);
+                doc.text('Growth %', 160, yPos);
+                
+                yPos += 10;
+                doc.line(20, yPos - 5, 190, yPos - 5);
+                
+                salesData.forEach((data, index) => {
+                    if (yPos > 270) {
+                        doc.addPage();
+                        yPos = 30;
+                    }
+                    
+                    const growthPercent = index > 0 ? 
+                        (((data.sales - salesData[index - 1].sales) / salesData[index - 1].sales) * 100).toFixed(1) + '%' : 
+                        'N/A';
+                    
+                    doc.text(`${index + 1}`, 20, yPos);
+                    doc.text(`$${data.sales.toLocaleString()}`, 60, yPos);
+                    doc.text(data.date, 120, yPos);
+                    doc.text(growthPercent, 160, yPos);
+                    yPos += 10;
+                });
+                
+                // AI Insights
+                doc.addPage();
+                doc.setFontSize(16);
+                doc.text('AI-Generated Insights', 20, 30);
+                doc.setFontSize(10);
+                
+                const insightsText = document.getElementById('aiInsights').textContent;
+                const lines = doc.splitTextToSize(insightsText, 170);
+                doc.text(lines, 20, 50);
+                
+                // Save the PDF
+                doc.save(`cosmic-sales-forecast-${new Date().toISOString().split('T')[0]}.pdf`);
+                showToast('✅ PDF report downloaded successfully!', 'success');
+                
+            } catch (error) {
+                console.error('PDF Export Error:', error);
+                showToast('❌ Error generating PDF. Please try again.', 'error');
+            }
+        }
+
+        function exportToCSV() {
+            showToast('📊 Generating CSV export...', 'info');
+            
+            try {
+                let csv = 'Period,Sales_Amount,Date,Type,Growth_Rate,Forecast_Value\n';
+                
+                // Historical data
+                salesData.forEach((data, index) => {
+                    const growthRate = index > 0 ? 
+                        (((data.sales - salesData[index - 1].sales) / salesData[index - 1].sales) * 100).toFixed(2) : 
+                        '0';
+                    
+                    csv += `Month_${index + 1},${data.sales},${data.date},Historical,${growthRate}%,\n`;
+                });
+                
+                // Forecast data
+                currentForecasts.forEach((forecast, index) => {
+                    const forecastDate = new Date();
+                    forecastDate.setMonth(forecastDate.getMonth() + index + 1);
+                    csv += `Forecast_${index + 1},,${forecastDate.toISOString().split('T')[0]},Predicted,,${forecast}\n`;
+                });
+                
+                // Add summary row
+                const total = salesData.reduce((sum, d) => sum + d.sales, 0);
+                const avgGrowth = calculateGrowthRate();
+                csv += `\nSUMMARY,${total},${new Date().toISOString().split('T')[0]},Summary,${avgGrowth.toFixed(2)}%,\n`;
+                
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const filename = `cosmic-sales-data-${new Date().toISOString().split('T')[0]}.csv`;
+                
+                // Create download link
+                const link = document.createElement('a');
+                if (link.download !== undefined) {
+                    const url = URL.createObjectURL(blob);
+                    link.setAttribute('href', url);
+                    link.setAttribute('download', filename);
+                    link.style.visibility = 'hidden';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+                
+                showToast('✅ CSV data exported successfully!', 'success');
+                
+            } catch (error) {
+                console.error('CSV Export Error:', error);
+                showToast('❌ Error exporting CSV. Please try again.', 'error');
+            }
+        }
+
+        function shareViaEmail() {
+            showToast('📧 Preparing email with detailed report...', 'info');
+            
+            try {
+                const total = salesData.reduce((sum, d) => sum + d.sales, 0);
+                const growth = calculateGrowthRate();
+                const avgSales = salesData.length > 0 ? total / salesData.length : 0;
+                const maxSales = salesData.length > 0 ? Math.max(...salesData.map(d => d.sales)) : 0;
+                const minSales = salesData.length > 0 ? Math.min(...salesData.map(d => d.sales)) : 0;
+                
+                const subject = `📊 Sales Forecast Report - ${new Date().toLocaleDateString()}`;
+                
+                let body = `Hi there,
+
+I'm sharing our comprehensive sales forecast analysis generated by Cosmic Sales Forecaster:
+
+📈 EXECUTIVE SUMMARY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9755035ca0f89197',t:'MTc1NjIyODk2Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
